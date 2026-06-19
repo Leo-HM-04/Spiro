@@ -1,11 +1,11 @@
 /**
  * components/ModeCard.js
- * Tarjeta compacta para seleccionar un modo de respiración
- * desde la pantalla principal.
+ * Tarjeta compacta para seleccionar un modo de respiración.
  */
 
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 
 const ModeCard = ({ mode, onPress }) => {
@@ -15,15 +15,14 @@ const ModeCard = ({ mode, onPress }) => {
       onPress={onPress}
       activeOpacity={0.75}
     >
-      {/* Disco de color con el ícono del modo. */}
       <View style={[styles.iconBubble, { backgroundColor: mode.color }]}>
-        <Text style={styles.icon}>{mode.icon}</Text>
+        <Ionicons name={mode.iconName} size={16} color="#FFFFFF" />
       </View>
       <View style={styles.textContainer}>
         <Text style={[styles.name, { color: mode.color }]}>{mode.name}</Text>
         <Text style={styles.description}>{mode.description}</Text>
       </View>
-      <Text style={[styles.chevron, { color: mode.color }]}>›</Text>
+      <Ionicons name="chevron-forward" size={16} color={mode.color} />
     </TouchableOpacity>
   );
 };
@@ -38,7 +37,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     marginVertical: 4,
     width: '88%',
-    // Sombra muy sutil para elevar la tarjeta sobre el fondo.
     shadowColor: '#2E4039',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.08,
@@ -46,15 +44,12 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   iconBubble: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 10,
-  },
-  icon: {
-    fontSize: 17,
   },
   textContainer: {
     flex: 1,
@@ -67,11 +62,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: colors.textSecondary,
     marginTop: 1,
-  },
-  chevron: {
-    fontSize: 22,
-    fontWeight: '300',
-    marginLeft: 4,
   },
 });
 

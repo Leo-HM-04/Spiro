@@ -1,12 +1,11 @@
 /**
  * screens/HomeScreen.js
  * Pantalla principal de Spiro.
- * Muestra un saludo, la racha de días, los modos disponibles
- * y accesos al historial y a los ajustes.
  */
 
 import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import WearableFrame from '../components/WearableFrame';
 import ModeCard from '../components/ModeCard';
@@ -14,9 +13,6 @@ import { BREATHING_MODES } from '../utils/breathingPatterns';
 import { getStreak } from '../utils/storage';
 import { colors } from '../theme/colors';
 
-/**
- * Devuelve un saludo según la hora del día.
- */
 const getGreeting = () => {
   const hour = new Date().getHours();
   if (hour < 12) return 'Buenos días';
@@ -27,17 +23,12 @@ const getGreeting = () => {
 const HomeScreen = ({ navigation }) => {
   const [streak, setStreak] = useState(0);
 
-  // Recargamos la racha cada vez que se vuelve a esta pantalla.
   useFocusEffect(
     useCallback(() => {
       getStreak().then(setStreak);
     }, [])
   );
 
-  /**
-   * Función: navegar al ejercicio de respiración con el modo elegido.
-   * @param {Object} mode - Objeto del modo seleccionado.
-   */
   const handleSelectMode = (mode) => {
     navigation.navigate('Breathing', { mode });
   };
@@ -48,11 +39,11 @@ const HomeScreen = ({ navigation }) => {
         <Text style={styles.greeting}>{getGreeting()}</Text>
         <Text style={styles.title}>Spiro</Text>
 
-        {/* Insignia de racha (solo si hay al menos un día). */}
         {streak > 0 && (
           <View style={styles.streakBadge}>
+            <Ionicons name="flame-outline" size={11} color={colors.textSecondary} />
             <Text style={styles.streakText}>
-              🔥 {streak} {streak === 1 ? 'día' : 'días'} de racha
+              {streak} {streak === 1 ? 'día' : 'días'} de racha
             </Text>
           </View>
         )}
@@ -62,7 +53,6 @@ const HomeScreen = ({ navigation }) => {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Renderizamos una tarjeta por cada modo definido. */}
           {Object.values(BREATHING_MODES).map((mode) => (
             <ModeCard
               key={mode.id}
@@ -72,19 +62,20 @@ const HomeScreen = ({ navigation }) => {
           ))}
         </ScrollView>
 
-        {/* Accesos secundarios: historial y ajustes. */}
         <View style={styles.footer}>
           <TouchableOpacity
             style={styles.footerButton}
             onPress={() => navigation.navigate('History')}
           >
-            <Text style={styles.footerText}>📊 Historial</Text>
+            <Ionicons name="bar-chart-outline" size={13} color={colors.textSecondary} />
+            <Text style={styles.footerText}>Historial</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.footerButton}
             onPress={() => navigation.navigate('Settings')}
           >
-            <Text style={styles.footerText}>⚙️ Ajustes</Text>
+            <Ionicons name="settings-outline" size={13} color={colors.textSecondary} />
+            <Text style={styles.footerText}>Ajustes</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -112,6 +103,9 @@ const styles = StyleSheet.create({
   },
   streakBadge: {
     marginTop: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
     backgroundColor: colors.surfaceMuted,
     paddingVertical: 3,
     paddingHorizontal: 10,
@@ -136,6 +130,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   footerButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingVertical: 6,
     paddingHorizontal: 12,
     backgroundColor: colors.surface,

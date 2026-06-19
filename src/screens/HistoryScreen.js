@@ -1,7 +1,6 @@
 /**
  * screens/HistoryScreen.js
- * Muestra la racha, una gráfica semanal, estadísticas resumidas
- * y el historial de sesiones de respiración guardadas localmente.
+ * Muestra la racha, grafica semanal, estadisticas y el historial de sesiones.
  */
 
 import React, { useState, useCallback } from 'react';
@@ -13,6 +12,7 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import WearableFrame from '../components/WearableFrame';
 import WeeklyChart from '../components/WeeklyChart';
@@ -30,19 +30,12 @@ const HistoryScreen = ({ navigation }) => {
   const [weekly, setWeekly] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  /**
-   * useFocusEffect recarga los datos cada vez que se entra a la pantalla,
-   * así las sesiones recién guardadas aparecen sin refrescar manualmente.
-   */
   useFocusEffect(
     useCallback(() => {
       loadData();
     }, [])
   );
 
-  /**
-   * Carga sesiones, racha y datos semanales desde el almacenamiento local.
-   */
   const loadData = async () => {
     try {
       setLoading(true);
@@ -62,13 +55,10 @@ const HistoryScreen = ({ navigation }) => {
     }
   };
 
-  /**
-   * Pide confirmación y borra todo el historial.
-   */
   const handleClearHistory = () => {
     Alert.alert(
       'Borrar historial',
-      '¿Seguro que quieres borrar todas las sesiones?',
+      'Seguro que quieres borrar todas las sesiones?',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -89,9 +79,6 @@ const HistoryScreen = ({ navigation }) => {
     );
   };
 
-  /**
-   * Formatea la fecha ISO a un texto legible.
-   */
   const formatDate = (isoString) => {
     try {
       const date = new Date(isoString);
@@ -106,7 +93,6 @@ const HistoryScreen = ({ navigation }) => {
     }
   };
 
-  // Estadísticas resumidas.
   const totalSessions = sessions.length;
   const totalMinutes = Math.round(
     sessions.reduce((sum, s) => sum + (s.duration || 0), 0) / 60
@@ -122,10 +108,12 @@ const HistoryScreen = ({ navigation }) => {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Racha + estadísticas. */}
           <View style={styles.statsRow}>
             <View style={styles.statBox}>
-              <Text style={styles.statValue}>🔥 {streak}</Text>
+              <View style={styles.statIconRow}>
+                <Ionicons name="flame-outline" size={14} color={colors.textPrimary} />
+                <Text style={styles.statValue}> {streak}</Text>
+              </View>
               <Text style={styles.statLabel}>Racha</Text>
             </View>
             <View style={styles.statBox}>
@@ -138,20 +126,18 @@ const HistoryScreen = ({ navigation }) => {
             </View>
           </View>
 
-          {/* Gráfica de los últimos 7 días. */}
           {weekly.length > 0 && (
             <>
-              <Text style={styles.sectionLabel}>Últimos 7 días</Text>
+              <Text style={styles.sectionLabel}>Ultimos 7 dias</Text>
               <WeeklyChart data={weekly} color={colors.relax} />
             </>
           )}
 
-          {/* Lista de sesiones. */}
           <Text style={styles.sectionLabel}>Sesiones</Text>
           {loading ? (
             <Text style={styles.empty}>Cargando...</Text>
           ) : sessions.length === 0 ? (
-            <Text style={styles.empty}>Aún no hay sesiones. ¡Respira un poco! 🌿</Text>
+            <Text style={styles.empty}>Aun no hay sesiones. Respira un poco.</Text>
           ) : (
             sessions.map((s) => (
               <View key={s.id} style={styles.item}>
@@ -171,11 +157,9 @@ const HistoryScreen = ({ navigation }) => {
         </ScrollView>
 
         {sessions.length > 0 && (
-          <TouchableOpacity
-            style={styles.clearButton}
-            onPress={handleClearHistory}
-          >
-            <Text style={styles.clearButtonText}>Borrar todo</Text>
+          <TouchableOpacity style={styles.clearButton} onPress={handleClearHistory}>
+            <Ionicons name="trash-outline" size={11} color={colors.error} />
+            <Text style={styles.clearButtonText}> Borrar todo</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -221,6 +205,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 4,
     elevation: 2,
+  },
+  statIconRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   statValue: {
     fontSize: 15,
@@ -279,6 +267,8 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
   clearButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginTop: 8,
     paddingVertical: 6,
     paddingHorizontal: 16,

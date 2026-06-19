@@ -1,11 +1,21 @@
 {
   "expo": {
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25"
+          }
+        }
+      ]
+    ],
     "name": "Spiro",
     "slug": "spiro",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
@@ -24,6 +34,7 @@
         "backgroundColor": "#FFFFFF"
       },
       "package": "com.spiro.app",
+      "minSdkVersion": 24,
       "permissions": [
         "VIBRATE"
       ]
