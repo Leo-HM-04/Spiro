@@ -7,8 +7,9 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
+import { scale, font } from '../theme/responsive';
 
-const MAX_BAR_HEIGHT = 42; // Altura máxima de una barra en px.
+const MAX_BAR_HEIGHT = scale(42); // Altura máxima de una barra en px.
 
 const WeeklyChart = ({ data, color }) => {
   // El valor más alto define la escala; mínimo 1 para evitar dividir por cero.
@@ -20,8 +21,8 @@ const WeeklyChart = ({ data, color }) => {
         const hasActivity = day.minutes > 0;
         // Altura proporcional; las barras con actividad tienen un mínimo visible.
         const height = hasActivity
-          ? Math.max(6, (day.minutes / maxMinutes) * MAX_BAR_HEIGHT)
-          : 4;
+          ? Math.max(scale(6), (day.minutes / maxMinutes) * MAX_BAR_HEIGHT)
+          : scale(4);
 
         return (
           <View key={day.key} style={styles.column}>
@@ -51,9 +52,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     width: '88%',
     backgroundColor: colors.surface,
-    borderRadius: 14,
-    paddingVertical: 8,
-    paddingHorizontal: 8,
+    borderRadius: scale(14),
+    paddingVertical: scale(8),
+    paddingHorizontal: scale(8),
     shadowColor: '#2E4039',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.08,
@@ -69,13 +70,13 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   bar: {
-    width: 9,
-    borderRadius: 5,
+    width: scale(9),
+    borderRadius: scale(5),
   },
   dayLabel: {
-    fontSize: 9,
+    fontSize: font(9),
     color: colors.textMuted,
-    marginTop: 4,
+    marginTop: scale(4),
   },
 });
 

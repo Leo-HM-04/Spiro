@@ -18,6 +18,7 @@ import HomeScreen from './src/screens/HomeScreen';
 import BreathingScreen from './src/screens/BreathingScreen';
 import HistoryScreen from './src/screens/HistoryScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import SoundsScreen from './src/screens/SoundsScreen';
 import { colors } from './src/theme/colors';
 
 const Stack = createNativeStackNavigator();
@@ -41,6 +42,7 @@ export default function App() {
           <Stack.Screen name="Breathing" component={BreathingScreen} />
           <Stack.Screen name="History" component={HistoryScreen} />
           <Stack.Screen name="Settings" component={SettingsScreen} />
+          <Stack.Screen name="Sounds" component={SoundsScreen} />
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>

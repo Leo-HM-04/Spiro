@@ -8,15 +8,16 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { colors } from '../theme/colors';
+import { scale, font } from '../theme/responsive';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-// Tamaño reducido para caber dentro del frame circular con controles visibles.
-const SIZE = 145;
-const RING_RADIUS = 65;
-const RING_STROKE = 5;
+// Tamaños escalados al dispositivo para caber en el frame con controles visibles.
+const SIZE = scale(145);
+const RING_RADIUS = scale(65);
+const RING_STROKE = scale(5);
 const CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-const BLOB_RADIUS = 50;
+const BLOB_RADIUS = scale(50);
 const MIN_SCALE = 0.55;
 
 const BreathingCircle = ({ phase, duration, gradient, color, label, running }) => {
@@ -142,14 +143,14 @@ const styles = StyleSheet.create({
   },
   label: {
     color: '#FFFFFF',
-    fontSize: 18,
+    fontSize: font(18),
     fontWeight: '600',
     textAlign: 'center',
     letterSpacing: 0.5,
   },
   count: {
     color: 'rgba(255,255,255,0.85)',
-    fontSize: 12,
+    fontSize: font(12),
     fontWeight: '500',
     marginTop: 2,
   },

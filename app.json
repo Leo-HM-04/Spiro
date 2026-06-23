@@ -8,11 +8,17 @@
             "kotlinVersion": "1.9.25"
           }
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#5F93A6"
+        }
       ]
     ],
     "name": "Spiro",
     "slug": "spiro",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -36,7 +42,8 @@
       "package": "com.spiro.app",
       "minSdkVersion": 24,
       "permissions": [
-        "VIBRATE"
+        "VIBRATE",
+        "POST_NOTIFICATIONS"
       ]
     },
     "web": {

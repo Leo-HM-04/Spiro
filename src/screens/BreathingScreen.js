@@ -11,10 +11,13 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import WearableFrame from '../components/WearableFrame';
 import BreathingCircle from '../components/BreathingCircle';
 import { saveSession, getSettings } from '../utils/storage';
+import { playSound, stopSound } from '../utils/audioManager';
+import { getSoundById } from '../utils/sounds';
 import {
   getPhaseSequence,
   PHASE_LABELS,
@@ -36,6 +39,11 @@ const BreathingScreen = ({ route, navigation }) => {
   const [prepareCount, setPrepareCount] = useState(3);
   const [hapticsEnabled, setHapticsEnabled] = useState(true);
 
+  // Sonido ambiental para esta sesión.
+  const [soundOn, setSoundOn] = useState(true);
+  const [soundId, setSoundId] = useState('none');
+  const [soundVolume, setSoundVolume] = useState(0.7);
+
   const sessionTimerRef = useRef(null);
   const phaseTimeoutRef = useRef(null);
   const prepareTimerRef = useRef(null);
@@ -49,8 +57,18 @@ const BreathingScreen = ({ route, navigation }) => {
       setSelectedDuration(settings.defaultDuration);
       setRemainingTime(settings.defaultDuration);
       remainingRef.current = settings.defaultDuration;
+      setSoundId(settings.defaultSoundId);
+      setSoundOn(settings.soundEnabled && settings.defaultSoundId !== 'none');
+      setSoundVolume(settings.soundVolume);
     });
   }, []);
+
+  // Inicia el sonido ambiental si está activo y hay una pista elegida.
+  const startAmbient = () => {
+    if (soundOn && soundId && soundId !== 'none') {
+      playSound(soundId, soundVolume);
+    }
+  };
 
   const vibrate = (kind) => {
     if (!hapticsEnabled) return;
@@ -123,6 +141,7 @@ const BreathingScreen = ({ route, navigation }) => {
     remainingRef.current = selectedDuration;
     setCyclesCompleted(0);
     cyclesRef.current = 0;
+    startAmbient();
     startSessionTimer();
     runPhase(0);
   };
@@ -140,6 +159,7 @@ const BreathingScreen = ({ route, navigation }) => {
 
   const handleStop = () => {
     clearTimers();
+    stopSound();
     const wasActive = status === 'running' || status === 'paused';
     setStatus('ready');
 
@@ -160,6 +180,7 @@ const BreathingScreen = ({ route, navigation }) => {
 
   const handleFinish = async (completed) => {
     clearTimers();
+    stopSound();
     setStatus('ready');
 
     const durationCompleted = completed
@@ -201,8 +222,22 @@ const BreathingScreen = ({ route, navigation }) => {
   };
 
   useEffect(() => {
-    return () => clearTimers();
+    return () => {
+      clearTimers();
+      stopSound();
+    };
   }, []);
+
+  // Activa/desactiva el sonido durante la sesión en curso.
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    if (next && soundId !== 'none') {
+      if (status === 'running') playSound(soundId, soundVolume);
+    } else {
+      stopSound();
+    }
+  };
 
   const getCircleLabel = () => {
     if (status === 'ready') return 'Listo';
@@ -263,6 +298,21 @@ const BreathingScreen = ({ route, navigation }) => {
               })}
             </View>
 
+            <TouchableOpacity style={styles.soundToggle} onPress={toggleSound}>
+              <Ionicons
+                name={soundOn && soundId !== 'none' ? 'volume-high' : 'volume-mute'}
+                size={13}
+                color={soundOn && soundId !== 'none' ? mode.color : colors.textMuted}
+              />
+              <Text style={styles.soundToggleText}>
+                {soundId === 'none'
+                  ? 'Sin sonido'
+                  : soundOn
+                  ? getSoundById(soundId).name
+                  : 'Sonido en pausa'}
+              </Text>
+            </TouchableOpacity>
+
             <TouchableOpacity
               style={[styles.startButton, { backgroundColor: mode.color }]}
               onPress={handleStart}
@@ -298,6 +348,18 @@ const BreathingScreen = ({ route, navigation }) => {
               >
                 <Text style={[styles.controlText, { color: colors.error }]}>Detener</Text>
               </TouchableOpacity>
+              {soundId !== 'none' && (
+                <TouchableOpacity
+                  style={[styles.iconControl, { borderColor: mode.color }]}
+                  onPress={toggleSound}
+                >
+                  <Ionicons
+                    name={soundOn ? 'volume-high' : 'volume-mute'}
+                    size={15}
+                    color={mode.color}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
           </View>
         )}
@@ -353,6 +415,29 @@ const styles = StyleSheet.create({
   },
   chipTextActive: {
     color: '#FFFFFF',
+  },
+  soundToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    backgroundColor: colors.surfaceMuted,
+    marginBottom: 10,
+  },
+  soundToggleText: {
+    fontSize: 10,
+    color: colors.textSecondary,
+    fontWeight: '500',
+  },
+  iconControl: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   startButton: {
     paddingVertical: 9,

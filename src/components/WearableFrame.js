@@ -6,12 +6,9 @@
  */
 
 import React from 'react';
-import { View, StyleSheet, Dimensions } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
-
-const { width: screenWidth } = Dimensions.get('window');
-// El tamaño del wearable se ajusta al 88% del ancho de la pantalla del teléfono.
-const WATCH_SIZE = Math.min(screenWidth * 0.88, 360);
+import { WATCH_SIZE } from '../theme/responsive';
 
 const WearableFrame = ({ children }) => {
   return (

@@ -69,6 +69,26 @@ spiro/
 | 9 | Gráfica semanal | storage.js → `getWeeklyData()` + WeeklyChart |
 | 10 | Ver / borrar historial | HistoryScreen.js |
 | 11 | Ajustes (háptica, duración) | SettingsScreen.js → `getSettings/saveSettings()` |
+| 12 | Objetivo diario + anillo de progreso | GoalRing.js + storage `getDailyGoalProgress()` |
+| 13 | Mejor racha (récord) | storage.js → `getBestStreak()` |
+| 14 | Sonidos ambientales (6 pistas) | SoundsScreen.js + audioManager.js + sounds.js |
+| 15 | Recordatorio diario (notificación) | SettingsScreen.js + notifications.js |
+| 16 | Logros / insignias | HistoryScreen.js + achievements.js + AchievementBadge.js |
+| 17 | Reporte PDF semanal (ver/compartir) | HistoryScreen.js + report.js |
+| 18 | Diseño responsivo | theme/responsive.js (escala global) |
+
+### Funciones nuevas en v1.1
+- **Objetivo diario:** meta de minutos configurable; anillo en el inicio que se
+  completa al cumplirla.
+- **Sonidos ambientales:** lluvia, mar, bosque, fogata, piano y cuencos. El repo
+  trae placeholders silenciosos; el alumno reemplaza cada `.mp3` por una pista
+  real con el mismo nombre (ver `assets/sounds/README.md`). Se pueden reproducir
+  durante la sesión y elegir un sonido por defecto.
+- **Recordatorios:** notificación local diaria a la hora elegida (expo-notifications).
+- **Logros:** 8 insignias que se desbloquean según racha, minutos y modos usados.
+- **Reporte PDF:** genera un PDF con estadísticas y gráfica para previsualizar o
+  compartir (expo-print + expo-sharing).
+- **Responsividad:** todo el dimensionamiento deriva de `theme/responsive.js`.
 
 ---
 
@@ -84,10 +104,15 @@ spiro/
 "react-native-safe-area-context": "4.12.0"
 "react-native-svg": "15.8.0"
 "@react-native-async-storage/async-storage": "1.23.1"
+"expo-av": "~15.0.2"               // sonidos ambientales
+"expo-notifications": "~0.29.14"   // recordatorios diarios locales
+"expo-print": "~14.0.3"            // generar PDF
+"expo-sharing": "~13.0.1"          // compartir el PDF
+"expo-file-system": "~18.0.12"     // soporte de archivos para el PDF
 ```
 
-> Nota: no se agregaron dependencias nuevas. El anillo de progreso y los degradados
-> usan `react-native-svg`, que ya estaba en el proyecto.
+> Las dependencias nuevas son módulos oficiales de Expo y funcionan en Expo Go
+> (SDK 52). Instalar con `npx expo install` para fijar versiones compatibles.
 
 ---
 

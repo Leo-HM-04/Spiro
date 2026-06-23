@@ -1,6 +1,7 @@
 /**
  * screens/HistoryScreen.js
- * Muestra la racha, grafica semanal, estadisticas y el historial de sesiones.
+ * Muestra racha, mejor racha, gráfica semanal, logros, historial de sesiones
+ * y permite generar/compartir un reporte semanal en PDF.
  */
 
 import React, { useState, useCallback } from 'react';
@@ -16,19 +17,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import WearableFrame from '../components/WearableFrame';
 import WeeklyChart from '../components/WeeklyChart';
-import {
-  getSessions,
-  clearSessions,
-  getStreak,
-  getWeeklyData,
-} from '../utils/storage';
+import AchievementBadge from '../components/AchievementBadge';
+import { getSessions, clearSessions, getStats } from '../utils/storage';
+import { evaluateAchievements, countUnlocked } from '../utils/achievements';
+import { previewWeeklyReport, shareWeeklyReport } from '../utils/report';
 import { colors } from '../theme/colors';
+import { scale, font } from '../theme/responsive';
 
-const HistoryScreen = ({ navigation }) => {
+const HistoryScreen = () => {
   const [sessions, setSessions] = useState([]);
-  const [streak, setStreak] = useState(0);
-  const [weekly, setWeekly] = useState([]);
+  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -39,14 +39,9 @@ const HistoryScreen = ({ navigation }) => {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [data, streakValue, weeklyData] = await Promise.all([
-        getSessions(),
-        getStreak(),
-        getWeeklyData(),
-      ]);
+      const [data, statsData] = await Promise.all([getSessions(), getStats()]);
       setSessions(data);
-      setStreak(streakValue);
-      setWeekly(weeklyData);
+      setStats(statsData);
     } catch (error) {
       console.error('Error al cargar historial:', error);
       Alert.alert('Error', 'No se pudo cargar el historial.');
@@ -68,8 +63,7 @@ const HistoryScreen = ({ navigation }) => {
             const success = await clearSessions();
             if (success) {
               setSessions([]);
-              setStreak(0);
-              setWeekly(await getWeeklyData());
+              await loadData();
             } else {
               Alert.alert('Error', 'No se pudo borrar el historial.');
             }
@@ -79,10 +73,31 @@ const HistoryScreen = ({ navigation }) => {
     );
   };
 
+  const handlePreview = async () => {
+    if (sessions.length === 0) {
+      Alert.alert('Sin datos', 'Aún no hay sesiones para el reporte.');
+      return;
+    }
+    setBusy(true);
+    const res = await previewWeeklyReport();
+    setBusy(false);
+    if (!res.ok) Alert.alert('Error', 'No se pudo generar la vista previa.');
+  };
+
+  const handleShare = async () => {
+    if (sessions.length === 0) {
+      Alert.alert('Sin datos', 'Aún no hay sesiones para el reporte.');
+      return;
+    }
+    setBusy(true);
+    const res = await shareWeeklyReport();
+    setBusy(false);
+    if (!res.ok) Alert.alert('Error', 'No se pudo compartir el reporte.');
+  };
+
   const formatDate = (isoString) => {
     try {
-      const date = new Date(isoString);
-      return date.toLocaleDateString('es-MX', {
+      return new Date(isoString).toLocaleDateString('es-MX', {
         day: '2-digit',
         month: 'short',
         hour: '2-digit',
@@ -93,10 +108,8 @@ const HistoryScreen = ({ navigation }) => {
     }
   };
 
-  const totalSessions = sessions.length;
-  const totalMinutes = Math.round(
-    sessions.reduce((sum, s) => sum + (s.duration || 0), 0) / 60
-  );
+  const achievements = stats ? evaluateAchievements(stats) : [];
+  const unlocked = countUnlocked(achievements);
 
   return (
     <WearableFrame>
@@ -108,60 +121,98 @@ const HistoryScreen = ({ navigation }) => {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
+          {/* Estadísticas principales */}
           <View style={styles.statsRow}>
             <View style={styles.statBox}>
               <View style={styles.statIconRow}>
-                <Ionicons name="flame-outline" size={14} color={colors.textPrimary} />
-                <Text style={styles.statValue}> {streak}</Text>
+                <Ionicons name="flame" size={scale(13)} color={colors.warning} />
+                <Text style={styles.statValue}> {stats?.streak ?? 0}</Text>
               </View>
               <Text style={styles.statLabel}>Racha</Text>
             </View>
             <View style={styles.statBox}>
-              <Text style={styles.statValue}>{totalSessions}</Text>
+              <Text style={styles.statValue}>{stats?.totalSessions ?? 0}</Text>
               <Text style={styles.statLabel}>Sesiones</Text>
             </View>
             <View style={styles.statBox}>
-              <Text style={styles.statValue}>{totalMinutes}</Text>
+              <Text style={styles.statValue}>{stats?.totalMinutes ?? 0}</Text>
               <Text style={styles.statLabel}>Minutos</Text>
+            </View>
+            <View style={styles.statBox}>
+              <Text style={styles.statValue}>{stats?.bestStreak ?? 0}</Text>
+              <Text style={styles.statLabel}>Récord</Text>
             </View>
           </View>
 
-          {weekly.length > 0 && (
+          {/* Gráfica semanal */}
+          {stats?.weekly?.length > 0 && (
             <>
-              <Text style={styles.sectionLabel}>Ultimos 7 dias</Text>
-              <WeeklyChart data={weekly} color={colors.relax} />
+              <Text style={styles.sectionLabel}>Últimos 7 días</Text>
+              <WeeklyChart data={stats.weekly} color={colors.relax} />
             </>
           )}
 
+          {/* Reporte PDF */}
+          <Text style={styles.sectionLabel}>Reporte semanal</Text>
+          <View style={styles.reportRow}>
+            <TouchableOpacity
+              style={[styles.reportButton, { backgroundColor: colors.relax }]}
+              onPress={handlePreview}
+              disabled={busy}
+            >
+              <Ionicons name="eye-outline" size={scale(13)} color="#FFFFFF" />
+              <Text style={styles.reportText}>{busy ? '...' : 'Ver PDF'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.reportButton, styles.reportButtonAlt]}
+              onPress={handleShare}
+              disabled={busy}
+            >
+              <Ionicons name="share-outline" size={scale(13)} color={colors.relax} />
+              <Text style={[styles.reportText, { color: colors.relax }]}>Compartir</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Logros */}
+          <Text style={styles.sectionLabel}>
+            Logros · {unlocked}/{achievements.length}
+          </Text>
+          <View style={styles.achievementsWrap}>
+            {achievements.map((a) => (
+              <AchievementBadge key={a.id} achievement={a} />
+            ))}
+          </View>
+
+          {/* Historial de sesiones */}
           <Text style={styles.sectionLabel}>Sesiones</Text>
           {loading ? (
             <Text style={styles.empty}>Cargando...</Text>
           ) : sessions.length === 0 ? (
-            <Text style={styles.empty}>Aun no hay sesiones. Respira un poco.</Text>
+            <Text style={styles.empty}>Aún no hay sesiones. Respira un poco.</Text>
           ) : (
-            sessions.map((s) => (
-              <View key={s.id} style={styles.item}>
-                <Text style={styles.itemMode}>{s.mode}</Text>
+            sessions.map((item) => (
+              <View key={item.id} style={styles.item}>
+                <Text style={styles.itemMode}>{item.mode}</Text>
                 <View style={styles.itemDetails}>
                   <Text style={styles.itemDuration}>
-                    {Math.round((s.duration || 0) / 60) >= 1
-                      ? `${Math.round((s.duration || 0) / 60)} min`
-                      : `${s.duration}s`}
-                    {s.completed ? '' : ' · parcial'}
+                    {Math.round((item.duration || 0) / 60) >= 1
+                      ? `${Math.round((item.duration || 0) / 60)} min`
+                      : `${item.duration}s`}
+                    {item.completed ? '' : ' · parcial'}
                   </Text>
-                  <Text style={styles.itemDate}>{formatDate(s.completedAt)}</Text>
+                  <Text style={styles.itemDate}>{formatDate(item.completedAt)}</Text>
                 </View>
               </View>
             ))
           )}
-        </ScrollView>
 
-        {sessions.length > 0 && (
-          <TouchableOpacity style={styles.clearButton} onPress={handleClearHistory}>
-            <Ionicons name="trash-outline" size={11} color={colors.error} />
-            <Text style={styles.clearButtonText}> Borrar todo</Text>
-          </TouchableOpacity>
-        )}
+          {sessions.length > 0 && (
+            <TouchableOpacity style={styles.clearButton} onPress={handleClearHistory}>
+              <Ionicons name="trash-outline" size={scale(11)} color={colors.error} />
+              <Text style={styles.clearButtonText}> Borrar todo</Text>
+            </TouchableOpacity>
+          )}
+        </ScrollView>
       </View>
     </WearableFrame>
   );
@@ -171,76 +222,99 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    paddingTop: 24,
-    paddingBottom: 14,
+    paddingTop: scale(22),
+    paddingBottom: scale(12),
     width: '100%',
   },
   title: {
-    fontSize: 18,
+    fontSize: font(18),
     fontWeight: '700',
     color: colors.textPrimary,
-    marginBottom: 6,
+    marginBottom: scale(6),
   },
-  scroll: {
-    width: '100%',
-  },
-  scrollContent: {
-    alignItems: 'center',
-    paddingVertical: 4,
-  },
+  scroll: { width: '100%' },
+  scrollContent: { alignItems: 'center', paddingVertical: scale(4) },
   statsRow: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 8,
+    gap: scale(6),
+    marginBottom: scale(6),
+    flexWrap: 'wrap',
+    justifyContent: 'center',
   },
   statBox: {
     backgroundColor: colors.surface,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
+    paddingHorizontal: scale(10),
+    paddingVertical: scale(6),
+    borderRadius: scale(12),
     alignItems: 'center',
-    minWidth: 58,
+    minWidth: scale(54),
     shadowColor: '#2E4039',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 4,
     elevation: 2,
   },
-  statIconRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
+  statIconRow: { flexDirection: 'row', alignItems: 'center' },
   statValue: {
-    fontSize: 15,
+    fontSize: font(15),
     fontWeight: '700',
     color: colors.textPrimary,
   },
   statLabel: {
-    fontSize: 8,
+    fontSize: font(8),
     color: colors.textSecondary,
-    marginTop: 1,
+    marginTop: scale(1),
   },
   sectionLabel: {
     alignSelf: 'flex-start',
     marginLeft: '6%',
-    fontSize: 10,
+    fontSize: font(10),
     color: colors.textMuted,
     fontWeight: '600',
-    marginTop: 10,
-    marginBottom: 4,
+    marginTop: scale(10),
+    marginBottom: scale(4),
+  },
+  reportRow: {
+    flexDirection: 'row',
+    gap: scale(8),
+    justifyContent: 'center',
+  },
+  reportButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(5),
+    paddingVertical: scale(7),
+    paddingHorizontal: scale(16),
+    borderRadius: scale(14),
+  },
+  reportButtonAlt: {
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.relax,
+  },
+  reportText: {
+    color: '#FFFFFF',
+    fontSize: font(11),
+    fontWeight: '600',
+  },
+  achievementsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    width: '94%',
   },
   empty: {
     color: colors.textMuted,
     textAlign: 'center',
-    marginTop: 12,
-    marginHorizontal: 20,
-    fontSize: 11,
+    marginTop: scale(12),
+    marginHorizontal: scale(20),
+    fontSize: font(11),
   },
   item: {
     backgroundColor: colors.surface,
-    padding: 9,
-    borderRadius: 10,
-    marginVertical: 2,
+    padding: scale(9),
+    borderRadius: scale(10),
+    marginVertical: scale(2),
     width: '88%',
     shadowColor: '#2E4039',
     shadowOffset: { width: 0, height: 2 },
@@ -250,35 +324,29 @@ const styles = StyleSheet.create({
   },
   itemMode: {
     color: colors.textPrimary,
-    fontSize: 12,
+    fontSize: font(12),
     fontWeight: '600',
   },
   itemDetails: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 2,
+    marginTop: scale(2),
   },
-  itemDuration: {
-    color: colors.textSecondary,
-    fontSize: 10,
-  },
-  itemDate: {
-    color: colors.textMuted,
-    fontSize: 10,
-  },
+  itemDuration: { color: colors.textSecondary, fontSize: font(10) },
+  itemDate: { color: colors.textMuted, fontSize: font(10) },
   clearButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 8,
-    paddingVertical: 6,
-    paddingHorizontal: 16,
-    borderRadius: 14,
+    marginTop: scale(10),
+    paddingVertical: scale(6),
+    paddingHorizontal: scale(16),
+    borderRadius: scale(14),
     borderWidth: 1.5,
     borderColor: colors.error,
   },
   clearButtonText: {
     color: colors.error,
-    fontSize: 11,
+    fontSize: font(11),
     fontWeight: '600',
   },
 });

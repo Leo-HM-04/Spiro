@@ -16,8 +16,15 @@ const SETTINGS_KEY = '@spiro_settings';
 
 // Ajustes por defecto si el usuario nunca ha configurado nada.
 export const DEFAULT_SETTINGS = {
-  hapticsEnabled: true, // Vibración háptica durante las fases.
-  defaultDuration: 60,  // Duración por defecto de la sesión (segundos).
+  hapticsEnabled: true,     // Vibración háptica durante las fases.
+  defaultDuration: 60,      // Duración por defecto de la sesión (segundos).
+  dailyGoalMinutes: 5,      // Objetivo diario de minutos de respiración.
+  reminderEnabled: false,   // Recordatorio diario activado.
+  reminderHour: 21,         // Hora del recordatorio (0-23).
+  reminderMinute: 0,        // Minuto del recordatorio (0-59).
+  soundEnabled: true,       // Reproducir sonido ambiental durante la sesión.
+  defaultSoundId: 'none',   // Sonido ambiental por defecto ('none' = ninguno).
+  soundVolume: 0.7,         // Volumen del sonido ambiental (0-1).
 };
 
 /* ------------------------------------------------------------------ */
@@ -176,6 +183,122 @@ export const getWeeklyData = async () => {
     console.error('Error al calcular datos semanales:', error);
     return [];
   }
+};
+
+/**
+ * Calcula la racha más larga jamás lograda (récord histórico).
+ * Recorre todos los días con actividad y mide el tramo consecutivo mayor.
+ * @returns {Promise<number>} Mejor racha en días.
+ */
+export const getBestStreak = async () => {
+  try {
+    const sessions = await getSessions();
+    if (sessions.length === 0) return 0;
+
+    // Conjunto ordenado de días con actividad.
+    const days = [
+      ...new Set(sessions.map((s) => toLocalDateKey(new Date(s.completedAt)))),
+    ].sort();
+
+    let best = 1;
+    let current = 1;
+    for (let i = 1; i < days.length; i++) {
+      const prev = new Date(days[i - 1]);
+      const curr = new Date(days[i]);
+      // Diferencia en días entre fechas consecutivas del conjunto.
+      const diff = Math.round((curr - prev) / 86400000);
+      if (diff === 1) {
+        current += 1;
+        best = Math.max(best, current);
+      } else {
+        current = 1;
+      }
+    }
+    return best;
+  } catch (error) {
+    console.error('Error al calcular la mejor racha:', error);
+    return 0;
+  }
+};
+
+/**
+ * Suma los minutos practicados HOY (día local).
+ * @returns {Promise<number>} Minutos enteros practicados hoy.
+ */
+export const getTodayMinutes = async () => {
+  try {
+    const sessions = await getSessions();
+    const todayKey = toLocalDateKey(new Date());
+    const seconds = sessions
+      .filter((s) => toLocalDateKey(new Date(s.completedAt)) === todayKey)
+      .reduce((sum, s) => sum + (s.duration || 0), 0);
+    return Math.round(seconds / 60);
+  } catch (error) {
+    console.error('Error al calcular minutos de hoy:', error);
+    return 0;
+  }
+};
+
+/**
+ * Devuelve el progreso del objetivo diario.
+ * @returns {Promise<{ goal:number, done:number, ratio:number, met:boolean }>}
+ */
+export const getDailyGoalProgress = async () => {
+  try {
+    const [settings, done] = await Promise.all([
+      getSettings(),
+      getTodayMinutes(),
+    ]);
+    const goal = Math.max(1, settings.dailyGoalMinutes || 5);
+    const ratio = Math.min(1, done / goal);
+    return { goal, done, ratio, met: done >= goal };
+  } catch (error) {
+    console.error('Error al calcular el objetivo diario:', error);
+    return { goal: 5, done: 0, ratio: 0, met: false };
+  }
+};
+
+/**
+ * Resumen agregado de todas las estadísticas, para reportes y pantallas.
+ * @returns {Promise<Object>}
+ */
+export const getStats = async () => {
+  const [sessions, streak, bestStreak, weekly, goal] = await Promise.all([
+    getSessions(),
+    getStreak(),
+    getBestStreak(),
+    getWeeklyData(),
+    getDailyGoalProgress(),
+  ]);
+
+  const totalSeconds = sessions.reduce((sum, s) => sum + (s.duration || 0), 0);
+  const totalCycles = sessions.reduce((sum, s) => sum + (s.cycles || 0), 0);
+
+  // Conteo por modo, para saber el favorito.
+  const byMode = {};
+  sessions.forEach((s) => {
+    const key = s.mode || 'Desconocido';
+    byMode[key] = (byMode[key] || 0) + 1;
+  });
+  const favoriteMode =
+    Object.entries(byMode).sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
+
+  const activeDays = new Set(
+    sessions.map((s) => toLocalDateKey(new Date(s.completedAt)))
+  ).size;
+
+  return {
+    totalSessions: sessions.length,
+    totalMinutes: Math.round(totalSeconds / 60),
+    totalCycles,
+    streak,
+    bestStreak,
+    activeDays,
+    favoriteMode,
+    byMode,
+    weekly,
+    goal,
+  };
 };
 
 /* ------------------------------------------------------------------ */

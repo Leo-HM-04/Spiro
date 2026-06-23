@@ -1,6 +1,7 @@
 /**
  * screens/HomeScreen.js
- * Pantalla principal de Spiro.
+ * Pantalla principal de Spiro: saludo, objetivo diario, racha,
+ * selección de modo y accesos a Sonidos, Historial y Ajustes.
  */
 
 import React, { useState, useCallback } from 'react';
@@ -9,9 +10,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import WearableFrame from '../components/WearableFrame';
 import ModeCard from '../components/ModeCard';
+import GoalRing from '../components/GoalRing';
 import { BREATHING_MODES } from '../utils/breathingPatterns';
-import { getStreak } from '../utils/storage';
+import { getStreak, getDailyGoalProgress } from '../utils/storage';
 import { colors } from '../theme/colors';
+import { scale, font } from '../theme/responsive';
 
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -22,10 +25,12 @@ const getGreeting = () => {
 
 const HomeScreen = ({ navigation }) => {
   const [streak, setStreak] = useState(0);
+  const [goal, setGoal] = useState({ goal: 5, done: 0, ratio: 0, met: false });
 
   useFocusEffect(
     useCallback(() => {
       getStreak().then(setStreak);
+      getDailyGoalProgress().then(setGoal);
     }, [])
   );
 
@@ -39,14 +44,24 @@ const HomeScreen = ({ navigation }) => {
         <Text style={styles.greeting}>{getGreeting()}</Text>
         <Text style={styles.title}>Spiro</Text>
 
-        {streak > 0 && (
-          <View style={styles.streakBadge}>
-            <Ionicons name="flame-outline" size={11} color={colors.textSecondary} />
-            <Text style={styles.streakText}>
-              {streak} {streak === 1 ? 'día' : 'días'} de racha
+        {/* Resumen: anillo de objetivo + racha del día */}
+        <View style={styles.summary}>
+          <GoalRing {...goal} />
+          <View style={styles.summaryText}>
+            <View style={styles.streakRow}>
+              <Ionicons name="flame" size={scale(14)} color={colors.warning} />
+              <Text style={styles.streakNum}>{streak}</Text>
+              <Text style={styles.streakLbl}>
+                {streak === 1 ? 'día' : 'días'} de racha
+              </Text>
+            </View>
+            <Text style={styles.goalHint}>
+              {goal.met
+                ? '¡Objetivo de hoy cumplido! 🎉'
+                : `Te faltan ${Math.max(0, goal.goal - goal.done)} min hoy`}
             </Text>
           </View>
-        )}
+        </View>
 
         <ScrollView
           style={styles.scroll}
@@ -65,16 +80,23 @@ const HomeScreen = ({ navigation }) => {
         <View style={styles.footer}>
           <TouchableOpacity
             style={styles.footerButton}
+            onPress={() => navigation.navigate('Sounds')}
+          >
+            <Ionicons name="musical-notes-outline" size={scale(13)} color={colors.textSecondary} />
+            <Text style={styles.footerText}>Sonidos</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.footerButton}
             onPress={() => navigation.navigate('History')}
           >
-            <Ionicons name="bar-chart-outline" size={13} color={colors.textSecondary} />
-            <Text style={styles.footerText}>Historial</Text>
+            <Ionicons name="bar-chart-outline" size={scale(13)} color={colors.textSecondary} />
+            <Text style={styles.footerText}>Progreso</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.footerButton}
             onPress={() => navigation.navigate('Settings')}
           >
-            <Ionicons name="settings-outline" size={13} color={colors.textSecondary} />
+            <Ionicons name="settings-outline" size={scale(13)} color={colors.textSecondary} />
             <Text style={styles.footerText}>Ajustes</Text>
           </TouchableOpacity>
         </View>
@@ -87,56 +109,71 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    paddingTop: 22,
-    paddingBottom: 14,
+    paddingTop: scale(18),
+    paddingBottom: scale(12),
     width: '100%',
   },
   greeting: {
-    fontSize: 11,
+    fontSize: font(11),
     color: colors.textSecondary,
   },
   title: {
-    fontSize: 24,
+    fontSize: font(24),
     fontWeight: '700',
     color: colors.textPrimary,
     letterSpacing: 1,
   },
-  streakBadge: {
-    marginTop: 4,
+  summary: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    backgroundColor: colors.surfaceMuted,
-    paddingVertical: 3,
-    paddingHorizontal: 10,
-    borderRadius: 12,
+    gap: scale(12),
+    marginTop: scale(6),
+    marginBottom: scale(2),
   },
-  streakText: {
-    fontSize: 10,
+  summaryText: {
+    alignItems: 'flex-start',
+  },
+  streakRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(3),
+  },
+  streakNum: {
+    fontSize: font(16),
+    fontWeight: '800',
+    color: colors.textPrimary,
+  },
+  streakLbl: {
+    fontSize: font(10),
     color: colors.textSecondary,
-    fontWeight: '500',
+  },
+  goalHint: {
+    fontSize: font(9),
+    color: colors.textSecondary,
+    marginTop: scale(3),
+    maxWidth: scale(130),
   },
   scroll: {
     width: '100%',
-    marginTop: 6,
+    marginTop: scale(4),
   },
   scrollContent: {
     alignItems: 'center',
-    paddingVertical: 4,
+    paddingVertical: scale(4),
   },
   footer: {
     flexDirection: 'row',
-    gap: 8,
-    marginTop: 4,
+    gap: scale(6),
+    marginTop: scale(4),
   },
   footerButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    gap: scale(4),
+    paddingVertical: scale(6),
+    paddingHorizontal: scale(10),
     backgroundColor: colors.surface,
-    borderRadius: 14,
+    borderRadius: scale(14),
     shadowColor: '#2E4039',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
@@ -145,7 +182,7 @@ const styles = StyleSheet.create({
   },
   footerText: {
     color: colors.textSecondary,
-    fontSize: 10,
+    fontSize: font(9),
     fontWeight: '500',
   },
 });
