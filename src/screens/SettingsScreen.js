@@ -242,8 +242,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    paddingTop: scale(22),
-    paddingBottom: scale(12),
     width: '100%',
   },
   title: {
@@ -252,8 +250,8 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     marginBottom: scale(6),
   },
-  scroll: { width: '100%' },
-  scrollContent: { alignItems: 'center', paddingVertical: scale(4) },
+  scroll: { width: '100%', flex: 1 },
+  scrollContent: { alignItems: 'center', flexGrow: 1, paddingBottom: scale(4) },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -262,7 +260,7 @@ const styles = StyleSheet.create({
     borderRadius: scale(14),
     paddingVertical: scale(8),
     paddingHorizontal: scale(12),
-    width: '88%',
+    width: '100%',
     shadowColor: '#2E4039',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
@@ -282,7 +280,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     alignSelf: 'flex-start',
-    marginLeft: '6%',
+    marginLeft: scale(2),
     fontSize: font(10),
     color: colors.textMuted,
     fontWeight: '600',
@@ -360,7 +358,7 @@ const styles = StyleSheet.create({
     borderRadius: scale(14),
     paddingVertical: scale(10),
     paddingHorizontal: scale(14),
-    width: '88%',
+    width: '100%',
     alignItems: 'center',
     shadowColor: '#2E4039',
     shadowOffset: { width: 0, height: 2 },

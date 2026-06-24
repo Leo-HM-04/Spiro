@@ -23,6 +23,12 @@ const getGreeting = () => {
   return 'Buenas noches';
 };
 
+const NAV_ITEMS = [
+  { route: 'Sounds', icon: 'musical-notes' },
+  { route: 'History', icon: 'stats-chart' },
+  { route: 'Settings', icon: 'settings-sharp' },
+];
+
 const HomeScreen = ({ navigation }) => {
   const [streak, setStreak] = useState(0);
   const [goal, setGoal] = useState({ goal: 5, done: 0, ratio: 0, met: false });
@@ -34,85 +40,63 @@ const HomeScreen = ({ navigation }) => {
     }, [])
   );
 
-  const handleSelectMode = (mode) => {
-    navigation.navigate('Breathing', { mode });
-  };
-
   return (
     <WearableFrame>
-      <View style={styles.container}>
-        <Text style={styles.greeting}>{getGreeting()}</Text>
-        <Text style={styles.title}>Spiro</Text>
+      {/* Cabecera compacta */}
+      <Text style={styles.greeting}>{getGreeting()}</Text>
+      <Text style={styles.title}>Spiro</Text>
 
-        {/* Resumen: anillo de objetivo + racha del día */}
-        <View style={styles.summary}>
-          <GoalRing {...goal} />
-          <View style={styles.summaryText}>
-            <View style={styles.streakRow}>
-              <Ionicons name="flame" size={scale(14)} color={colors.warning} />
-              <Text style={styles.streakNum}>{streak}</Text>
-              <Text style={styles.streakLbl}>
-                {streak === 1 ? 'día' : 'días'} de racha
-              </Text>
-            </View>
-            <Text style={styles.goalHint}>
-              {goal.met
-                ? '¡Objetivo de hoy cumplido! 🎉'
-                : `Te faltan ${Math.max(0, goal.goal - goal.done)} min hoy`}
+      {/* Resumen: anillo de objetivo + racha del día */}
+      <View style={styles.summary}>
+        <GoalRing {...goal} />
+        <View style={styles.summaryText}>
+          <View style={styles.streakRow}>
+            <Ionicons name="flame" size={scale(14)} color={colors.warning} />
+            <Text style={styles.streakNum}>{streak}</Text>
+            <Text style={styles.streakLbl}>
+              {streak === 1 ? 'día' : 'días'}
             </Text>
           </View>
+          <Text style={styles.goalHint} numberOfLines={2}>
+            {goal.met
+              ? 'Objetivo de hoy cumplido'
+              : `Te faltan ${Math.max(0, goal.goal - goal.done)} min hoy`}
+          </Text>
         </View>
+      </View>
 
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {Object.values(BREATHING_MODES).map((mode) => (
-            <ModeCard
-              key={mode.id}
-              mode={mode}
-              onPress={() => handleSelectMode(mode)}
-            />
-          ))}
-        </ScrollView>
+      {/* Lista de modos (zona flexible que absorbe el desbordamiento) */}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {Object.values(BREATHING_MODES).map((mode) => (
+          <ModeCard
+            key={mode.id}
+            mode={mode}
+            onPress={() => navigation.navigate('Breathing', { mode })}
+          />
+        ))}
+      </ScrollView>
 
-        <View style={styles.footer}>
+      {/* Pie de navegación con iconos compactos */}
+      <View style={styles.nav}>
+        {NAV_ITEMS.map((item) => (
           <TouchableOpacity
-            style={styles.footerButton}
-            onPress={() => navigation.navigate('Sounds')}
+            key={item.route}
+            style={styles.navButton}
+            onPress={() => navigation.navigate(item.route)}
           >
-            <Ionicons name="musical-notes-outline" size={scale(13)} color={colors.textSecondary} />
-            <Text style={styles.footerText}>Sonidos</Text>
+            <Ionicons name={item.icon} size={scale(16)} color={colors.textSecondary} />
           </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.footerButton}
-            onPress={() => navigation.navigate('History')}
-          >
-            <Ionicons name="bar-chart-outline" size={scale(13)} color={colors.textSecondary} />
-            <Text style={styles.footerText}>Progreso</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.footerButton}
-            onPress={() => navigation.navigate('Settings')}
-          >
-            <Ionicons name="settings-outline" size={scale(13)} color={colors.textSecondary} />
-            <Text style={styles.footerText}>Ajustes</Text>
-          </TouchableOpacity>
-        </View>
+        ))}
       </View>
     </WearableFrame>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    paddingTop: scale(18),
-    paddingBottom: scale(12),
-    width: '100%',
-  },
   greeting: {
     fontSize: font(11),
     color: colors.textSecondary,
@@ -126,12 +110,12 @@ const styles = StyleSheet.create({
   summary: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: scale(12),
+    gap: scale(10),
     marginTop: scale(6),
-    marginBottom: scale(2),
   },
   summaryText: {
     alignItems: 'flex-start',
+    flexShrink: 1,
   },
   streakRow: {
     flexDirection: 'row',
@@ -150,40 +134,36 @@ const styles = StyleSheet.create({
   goalHint: {
     fontSize: font(9),
     color: colors.textSecondary,
-    marginTop: scale(3),
-    maxWidth: scale(130),
+    marginTop: scale(2),
   },
   scroll: {
     width: '100%',
-    marginTop: scale(4),
+    flex: 1,
+    marginTop: scale(6),
   },
   scrollContent: {
     alignItems: 'center',
-    paddingVertical: scale(4),
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingVertical: scale(2),
   },
-  footer: {
+  nav: {
     flexDirection: 'row',
-    gap: scale(6),
-    marginTop: scale(4),
+    gap: scale(10),
+    marginTop: scale(6),
   },
-  footerButton: {
-    flexDirection: 'row',
+  navButton: {
+    width: scale(38),
+    height: scale(38),
+    borderRadius: scale(19),
+    justifyContent: 'center',
     alignItems: 'center',
-    gap: scale(4),
-    paddingVertical: scale(6),
-    paddingHorizontal: scale(10),
     backgroundColor: colors.surface,
-    borderRadius: scale(14),
     shadowColor: '#2E4039',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
-  },
-  footerText: {
-    color: colors.textSecondary,
-    fontSize: font(9),
-    fontWeight: '500',
   },
 });
 

@@ -56,4 +56,31 @@ export const font = (size, factor = 0.5) => {
   return Math.round(PixelRatio.roundToNearestPixel(scaled));
 };
 
+/* ------------------------------------------------------------------ */
+/* Geometría del "área segura" circular                                */
+/* ------------------------------------------------------------------ */
+/*
+ * Dentro de un círculo, el ancho disponible se reduce cerca del borde
+ * superior e inferior. Para que el contenido NUNCA toque la curva,
+ * restringimos todo a una columna centrada (CONTENT_W) y dejamos un
+ * margen vertical (EDGE_PAD_V) que mantiene cabecera y pie lejos del borde.
+ */
+
+// Grosor del bisel y del anillo interior del marco (deben coincidir con WearableFrame).
+export const BEZEL_PAD = scale(6);
+export const RING_PAD = scale(4);
+
+// Diámetro real de la "pantalla" circular (zona dibujable).
+export const SCREEN_D = WATCH_SIZE - 2 * (BEZEL_PAD + RING_PAD);
+
+// Ancho de la columna de contenido: ~80% del diámetro mantiene las tarjetas
+// dentro de la curva en casi toda la altura central del círculo.
+export const CONTENT_W = Math.round(SCREEN_D * 0.8);
+
+// Margen vertical para que la cabecera/pie no se recorten arriba/abajo.
+export const EDGE_PAD_V = Math.round(SCREEN_D * 0.09);
+
+// Radio de la pantalla, por si algún cálculo lo necesita.
+export const SCREEN_R = SCREEN_D / 2;
+
 export const SCREEN = { width: SCREEN_W, height: SCREEN_H };

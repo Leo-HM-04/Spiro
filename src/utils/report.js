@@ -109,7 +109,7 @@ const buildHtml = (stats, sessions) => {
     </div>
 
     <div class="goal">
-      🎯 Objetivo diario: <b>${stats.goal.done}/${stats.goal.goal} min</b> hoy ·
+      Objetivo diario: <b>${stats.goal.done}/${stats.goal.goal} min</b> hoy ·
       Modo favorito: <b>${stats.favoriteMode}</b> ·
       Días activos: <b>${stats.activeDays}</b>
     </div>

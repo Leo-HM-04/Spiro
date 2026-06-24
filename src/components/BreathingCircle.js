@@ -13,11 +13,11 @@ import { scale, font } from '../theme/responsive';
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 // Tamaños escalados al dispositivo para caber en el frame con controles visibles.
-const SIZE = scale(145);
-const RING_RADIUS = scale(65);
+const SIZE = scale(132);
+const RING_RADIUS = scale(59);
 const RING_STROKE = scale(5);
 const CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-const BLOB_RADIUS = scale(50);
+const BLOB_RADIUS = scale(45);
 const MIN_SCALE = 0.55;
 
 const BreathingCircle = ({ phase, duration, gradient, color, label, running }) => {

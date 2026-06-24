@@ -21,11 +21,11 @@ Notifications.setNotificationHandler({
 
 // Frases motivadoras que rotan en el recordatorio.
 const MESSAGES = [
-  'Tómate un minuto para respirar 🌿',
-  'Tu momento de calma te espera 🧘',
-  'Respira hondo y suelta el día 🌊',
-  'Un respiro consciente para reconectar ✨',
-  '¿Listo para tu sesión de hoy? 🌙',
+  'Tómate un minuto para respirar',
+  'Tu momento de calma te espera',
+  'Respira hondo y suelta el día',
+  'Un respiro consciente para reconectar',
+  '¿Listo para tu sesión de hoy?',
 ];
 
 const ANDROID_CHANNEL_ID = 'spiro-reminders';

@@ -151,9 +151,12 @@ const SoundsScreen = () => {
             })}
           </View>
 
-          <Text style={styles.footNote}>
-            La ⭐ marca el sonido por defecto en tus sesiones.
-          </Text>
+          <View style={styles.footNoteRow}>
+            <Ionicons name="star" size={scale(10)} color={colors.warning} />
+            <Text style={styles.footNote}>
+              marca el sonido por defecto en tus sesiones.
+            </Text>
+          </View>
         </ScrollView>
       </View>
     </WearableFrame>
@@ -164,8 +167,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    paddingTop: scale(22),
-    paddingBottom: scale(12),
     width: '100%',
   },
   title: {
@@ -177,9 +178,10 @@ const styles = StyleSheet.create({
     fontSize: font(9),
     color: colors.textSecondary,
     marginBottom: scale(4),
+    textAlign: 'center',
   },
-  scroll: { width: '100%' },
-  scrollContent: { alignItems: 'center', paddingVertical: scale(4) },
+  scroll: { width: '100%', flex: 1 },
+  scrollContent: { alignItems: 'center', flexGrow: 1, paddingBottom: scale(4) },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -188,7 +190,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(10),
     borderRadius: scale(14),
     marginVertical: scale(3),
-    width: '90%',
+    width: '100%',
     shadowColor: '#2E4039',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
@@ -224,7 +226,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     alignSelf: 'flex-start',
-    marginLeft: '6%',
+    marginLeft: scale(2),
     fontSize: font(10),
     color: colors.textMuted,
     fontWeight: '600',
@@ -250,12 +252,19 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   volTextActive: { color: '#FFFFFF' },
+  footNoteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: scale(3),
+    marginTop: scale(12),
+    paddingHorizontal: scale(10),
+  },
   footNote: {
     fontSize: font(8),
     color: colors.textMuted,
     textAlign: 'center',
-    marginTop: scale(12),
-    marginHorizontal: scale(18),
+    flexShrink: 1,
   },
 });
 

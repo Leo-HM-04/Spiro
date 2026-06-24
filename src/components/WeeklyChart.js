@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    width: '88%',
+    width: '100%',
     backgroundColor: colors.surface,
     borderRadius: scale(14),
     paddingVertical: scale(8),

@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(11),
     borderRadius: scale(16),
     marginVertical: scale(4),
-    width: '88%',
+    width: '100%',
     shadowColor: '#2E4039',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.08,
